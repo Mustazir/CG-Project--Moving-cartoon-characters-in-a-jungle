@@ -4,29 +4,10 @@
 #include <stdlib.h>
 #include <time.h>
 
-// Leaf structure
-struct Leaf {
-    float x, y;
-    float speed;
-    float sway;
-    int active;
-};
-
-Leaf leaves[50];
+// Global variables
 float boyX = -400.0f;
 float waveOffset = 0.0f;
 int boyLegPhase = 0;
-
-void initLeaves() {
-    srand(time(NULL));
-    for (int i = 0; i < 50; i++) {
-        leaves[i].x = -500 + rand() % 1000;
-        leaves[i].y = 100 + rand() % 400;
-        leaves[i].speed = 1.0f + (rand() % 20) / 10.0f;
-        leaves[i].sway = (rand() % 10) / 10.0f;
-        leaves[i].active = 1;
-    }
-}
 
 // Draw filled circle using GL_POLYGON
 void fillCircle(float xc, float yc, float r) {
@@ -118,7 +99,7 @@ void drawForestTree(float x, float y, float size, int depth) {
     // Trunk - taller
     if (depth == 0) glColor3f(0.25f, 0.15f, 0.1f);
     else glColor3f(0.35f, 0.22f, 0.15f);
-    fillRect(x - size * 4, y, x + size * 4, y + size * 35);  // Increased from 25 to 35
+    fillRect(x - size * 4, y, x + size * 4, y + size * 35);
 
     // Trunk highlight
     glColor3f(0.4f, 0.28f, 0.2f);
@@ -127,13 +108,13 @@ void drawForestTree(float x, float y, float size, int depth) {
     // Canopy - bigger and higher
     if (depth == 0) {
         glColor3f(0.1f, 0.3f, 0.1f);
-        fillCircle(x - size * 8, y + size * 32, size * 12);  // Bigger
+        fillCircle(x - size * 8, y + size * 32, size * 12);
         glColor3f(0.12f, 0.35f, 0.12f);
         fillCircle(x + size * 6, y + size * 36, size * 11);
         glColor3f(0.15f, 0.4f, 0.15f);
         fillCircle(x - size * 3, y + size * 40, size * 14);
         glColor3f(0.18f, 0.45f, 0.18f);
-        fillCircle(x, y + size * 45, size * 11);  // Top higher
+        fillCircle(x, y + size * 45, size * 11);
     }
     else {
         glColor3f(0.2f, 0.5f, 0.2f);
@@ -238,24 +219,6 @@ void drawCartoonBoy(float offsetX, int legPhase) {
     }
 }
 
-
-
-// Update Leaves
-void updateLeaves() {
-    for (int i = 0; i < 50; i++) {
-        if (leaves[i].active) {
-            leaves[i].y -= leaves[i].speed;
-            leaves[i].x += sin(leaves[i].y * 0.05f) * leaves[i].sway;
-
-            if (leaves[i].y < -500) {
-                leaves[i].x = -500 + rand() % 1000;
-                leaves[i].y = 500;
-                leaves[i].speed = 1.0f + (rand() % 20) / 10.0f;
-            }
-        }
-    }
-}
-
 // Display
 void display() {
     glClear(GL_COLOR_BUFFER_BIT);
@@ -265,7 +228,7 @@ void display() {
     drawDistantHills();
     drawForestGround();
 
-    // Background trees - much bigger
+    // Background trees
     drawForestTree(-420, -200, 5, 0);
     drawForestTree(-280, -180, 5, 0);
     drawForestTree(-80, -190, 5, 0);
@@ -291,7 +254,7 @@ void display() {
         drawTallGrass(x, -240, 120 + (x % 30), 1);
     }
 
-    // Foreground trees - smaller size
+    // Foreground trees
     drawForestTree(-450, -280, 5, 1);
     drawForestTree(-180, -260, 4, 1);
     drawForestTree(180, -250, 4, 1);
@@ -302,8 +265,6 @@ void display() {
         drawTallGrass(x, -280, 140 + (x % 25), 1);
     }
 
-
-
     glutSwapBuffers();
 }
 
@@ -313,7 +274,6 @@ void timer(int value) {
     boyLegPhase = (boyLegPhase + 1) % 40;
     waveOffset += 2.5f;
     if (waveOffset > 360) waveOffset = 0;
-    updateLeaves();
     if (boyX > 550) boyX = -500;
     glutPostRedisplay();
     glutTimerFunc(30, timer, 0);
@@ -325,7 +285,7 @@ int main(int argc, char** argv) {
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB);
     glutInitWindowSize(1200, 800);
     glutInitWindowPosition(50, 50);
-    glutCreateWindow("Cartoon  Walking Through a Jungle ");
+    glutCreateWindow("Cartoon Boy Walking Through a Jungle");
 
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     gluOrtho2D(-500, 500, -500, 500);
@@ -336,13 +296,9 @@ int main(int argc, char** argv) {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glHint(GL_LINE_SMOOTH_HINT, GL_NICEST);
 
-    initLeaves();
-
     glutDisplayFunc(display);
     glutTimerFunc(0, timer, 0);
     glutMainLoop();
 
     return 0;
 }
-
-
